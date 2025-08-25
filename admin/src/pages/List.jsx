@@ -40,6 +40,7 @@ const PropertyListings = () => {
     try {
       setLoading(true);
       const response = await axios.get(`${backendurl}/api/products/list`);
+      console.log("data" , response)
       if (response.data.success) {
         const parsedProperties = response.data.property.map(property => ({
           ...property,
@@ -65,16 +66,10 @@ const PropertyListings = () => {
   };
 
   const parseAmenities = (amenities) => {
-    if (!amenities || !Array.isArray(amenities)) return [];
-    try {
-      return typeof amenities[0] === "string" 
-        ? JSON.parse(amenities[0].replace(/'/g, '"'))
-        : amenities;
-    } catch (error) {
-      console.error("Error parsing amenities:", error);
-      return [];
-    }
-  };
+  if (!amenities) return [];
+  if (Array.isArray(amenities)) return amenities;
+  return amenities.split(",").map(item => item.trim());
+};
 
   useEffect(() => {
     fetchProperties();
@@ -513,8 +508,9 @@ const PropertyListings = () => {
                           </div>
                           <div className="flex items-center justify-between">
                             <p className="text-3xl font-bold text-gray-900">
-                              ₹{property.price.toLocaleString()}
-                            </p>
+  {property.price}
+</p>
+
                             <div className="flex items-center gap-1">
                               <Eye className="w-4 h-4 text-gray-400" />
                               <span className="text-sm text-gray-500">2.4k views</span>

@@ -75,3 +75,7 @@ out/
 # Do NOT ignore these important files
 !package-lock.json
 !yarn.lock
+
+housedataset.json
+seed_data.py
+

@@ -182,7 +182,7 @@ const Navbar = () => {
             </motion.div>
             <div className="flex flex-col">
               <span className="text-2xl font-bold bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 bg-clip-text text-transparent group-hover:from-indigo-600 group-hover:via-blue-600 group-hover:to-purple-600 transition-all duration-500">
-                BuildEstate
+                Housify 
               </span>
               <span className="text-xs text-gray-500 font-medium -mt-1">
                 Premium Properties

@@ -2,94 +2,7 @@ import { useState } from 'react';
 import axios from 'axios';
 import { Link, useNavigate } from 'react-router-dom';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
-import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Loader, 
-  UserPlus, 
-  Mail, 
-  CheckCircle, 
-  AlertCircle, 
-  Sparkles, 
-  Shield, 
-  Star,
-  ArrowRight,
-  User,
-  Key,
-  Home
-} from 'lucide-react';
-import { Backendurl } from '../App';
 import { toast } from 'react-toastify';
-
-// Enhanced Animation Variants
-const containerVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: { 
-    opacity: 1, 
-    y: 0,
-    transition: {
-      duration: 0.6,
-      ease: "easeOut",
-      staggerChildren: 0.1,
-      delayChildren: 0.2
-    }
-  },
-  exit: { opacity: 0, y: -20 }
-};
-
-const cardVariants = {
-  hidden: { opacity: 0, scale: 0.95, y: 20 },
-  visible: { 
-    opacity: 1, 
-    scale: 1,
-    y: 0,
-    transition: {
-      type: "spring",
-      stiffness: 100,
-      damping: 20,
-      duration: 0.8
-    }
-  }
-};
-
-const inputVariants = {
-  hidden: { opacity: 0, x: -20 },
-  visible: { 
-    opacity: 1, 
-    x: 0,
-    transition: {
-      duration: 0.5,
-      ease: "easeOut"
-    }
-  }
-};
-
-const floatingAnimation = {
-  y: [-3, 3, -3],
-  transition: {
-    duration: 4,
-    repeat: Infinity,
-    ease: "easeInOut"
-  }
-};
-
-const sparkleAnimation = {
-  scale: [1, 1.2, 1],
-  rotate: [0, 180, 360],
-  transition: {
-    duration: 3,
-    repeat: Infinity,
-    ease: "easeInOut"
-  }
-};
-
-const pulseAnimation = {
-  scale: [1, 1.05, 1],
-  transition: { 
-    duration: 2,
-    repeat: Infinity,
-    ease: "easeInOut"
-  }
-};
 
 const Signup = () => {
   const [formData, setFormData] = useState({
@@ -99,26 +12,9 @@ const Signup = () => {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [fieldFocus, setFieldFocus] = useState({
-    name: false,
-    email: false,
-    password: false
-  });
-  const [passwordStrength, setPasswordStrength] = useState(0);
   const [validationErrors, setValidationErrors] = useState({});
   const navigate = useNavigate();
 
-  // Password strength calculation
-  const calculatePasswordStrength = (password) => {
-    let strength = 0;
-    if (password.length >= 8) strength += 25;
-    if (/[A-Z]/.test(password)) strength += 25;
-    if (/[a-z]/.test(password)) strength += 25;
-    if (/[0-9]/.test(password)) strength += 25;
-    return strength;
-  };
-
-  // Real-time validation
   const validateField = (name, value) => {
     const errors = {};
     
@@ -150,27 +46,11 @@ const Signup = () => {
       [name]: value
     }));
 
-    // Clear validation error when user starts typing
     if (validationErrors[name]) {
       setValidationErrors(prev => ({ ...prev, [name]: '' }));
     }
 
-    // Calculate password strength
-    if (name === 'password') {
-      setPasswordStrength(calculatePasswordStrength(value));
-    }
-
-    // Real-time validation
     validateField(name, value);
-  };
-
-  const handleFocus = (fieldName) => {
-    setFieldFocus(prev => ({ ...prev, [fieldName]: true }));
-  };
-
-  const handleBlur = (fieldName) => {
-    setFieldFocus(prev => ({ ...prev, [fieldName]: false }));
-    validateField(fieldName, formData[fieldName]);
   };
 
   const handleSubmit = async (e) => {
@@ -178,9 +58,10 @@ const Signup = () => {
     setLoading(true);
     try {
       const response = await axios.post(
-        `${Backendurl}/api/users/register`, 
+        `http://localhost:4000/api/users/register`, 
         formData
       );
+     
       if (response.data.success) {
         localStorage.setItem('token', response.data.token);
         toast.success('Account created successfully!');
@@ -197,395 +78,242 @@ const Signup = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 relative overflow-hidden">
-      {/* Animated Background Elements */}
-      <div className="absolute inset-0 overflow-hidden">
-        <motion.div
-          animate={floatingAnimation}
-          className="absolute top-20 left-10 w-72 h-72 bg-blue-400/10 rounded-full blur-3xl"
-        />
-        <motion.div
-          animate={{
-            y: [5, -5, 5],
-            transition: { duration: 6, repeat: Infinity, ease: "easeInOut" }
-          }}
-          className="absolute top-40 right-20 w-96 h-96 bg-indigo-400/10 rounded-full blur-3xl"
-        />
-        <motion.div
-          animate={sparkleAnimation}
-          className="absolute bottom-20 left-1/3 w-64 h-64 bg-purple-400/10 rounded-full blur-3xl"
-        />
-      </div>
-
-      {/* Floating Sparkles */}
-      <div className="absolute inset-0 pointer-events-none">
-        {[...Array(6)].map((_, i) => (
-          <motion.div
-            key={i}
-            animate={{
-              y: [-20, 20, -20],
-              x: [-10, 10, -10],
-              rotate: [0, 360],
-              opacity: [0.3, 0.8, 0.3],
-            }}
-            transition={{
-              duration: 4 + i,
-              repeat: Infinity,
-              ease: "easeInOut",
-              delay: i * 0.5
-            }}
-            className={`absolute w-2 h-2 bg-blue-400 rounded-full ${
-              i % 2 === 0 ? 'top-1/4' : 'top-3/4'
-            } ${
-              i % 3 === 0 ? 'left-1/4' : i % 3 === 1 ? 'left-1/2' : 'left-3/4'
-            }`}
-          />
-        ))}
-      </div>
-
-      <div className="relative z-10 flex items-center justify-center min-h-screen px-4 py-20">
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          exit="exit"
-          className="w-full max-w-md"
-        >
-          <motion.div
-            variants={cardVariants}
-            className="bg-white/80 backdrop-blur-xl rounded-3xl shadow-2xl shadow-blue-500/10 p-8 border border-white/20"
-          >
-            {/* Logo & Title */}
-            <motion.div
-              variants={inputVariants}
-              className="text-center mb-8"
-            >
-              <Link to="/" className="inline-block mb-6">
-                <motion.div
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="flex items-center justify-center space-x-2"
-                >
-                  <motion.div
-                    animate={pulseAnimation}
-                    className="w-10 h-10 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl flex items-center justify-center"
-                  >
-                    <Home className="w-6 h-6 text-white" />
-                  </motion.div>
-                  <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-                    BuildEstate
-                  </h1>
-                </motion.div>
-              </Link>
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-12">
+      <div className="w-full max-w-md bg-white rounded-xl shadow-md overflow-hidden">
+        <div className="p-8">
+          {/* Logo & Title */}
+          <div className="text-center mb-8">
+            <Link to="/" className="inline-block mb-6">
+              <div className="flex items-center justify-center gap-2">
+                <div className="p-2 bg-blue-600 rounded-lg text-white">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                  </svg>
+                </div>
+                <h1 className="text-2xl font-bold text-gray-800">BuildEstate</h1>
+              </div>
+            </Link>
+            
+            <div className="space-y-2">
+              <h2 className="text-xl font-bold text-gray-800">Create Your Account</h2>
+              <p className="text-gray-600">Join thousands of property enthusiasts</p>
               
-              <div className="space-y-2">
-                <h2 className="text-2xl font-bold text-gray-800">Create Your Account</h2>
-                <p className="text-gray-600">Join thousands of property enthusiasts</p>
-                
-                {/* Stats */}
-                <div className="flex items-center justify-center space-x-6 mt-4 text-sm text-gray-500">
-                  <div className="flex items-center space-x-1">
-                    <Star className="w-4 h-4 text-yellow-500 fill-current" />
-                    <span>4.9 Rating</span>
-                  </div>
-                  <div className="flex items-center space-x-1">
-                    <Shield className="w-4 h-4 text-green-500" />
-                    <span>Secure</span>
-                  </div>
-                  <div className="flex items-center space-x-1">
-                    <User className="w-4 h-4 text-blue-500" />
-                    <span>50K+ Users</span>
-                  </div>
+              {/* Stats */}
+              <div className="flex items-center justify-center gap-6 mt-4 text-sm text-gray-500">
+                <div className="flex items-center gap-1">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-yellow-500">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                  </svg>
+                  <span>4.9 Rating</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-green-500">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                  </svg>
+                  <span>Secure</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-blue-500">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                  </svg>
+                  <span>50K+ Users</span>
                 </div>
               </div>
-            </motion.div>
+            </div>
+          </div>
 
-            <form onSubmit={handleSubmit} className="space-y-6">
-              {/* Name Field */}
-              <motion.div variants={inputVariants}>
-                <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
-                  Full Name
-                </label>
-                <div className="relative group">
-                  <div className={`absolute left-3 top-1/2 -translate-y-1/2 transition-colors duration-200 ${
-                    fieldFocus.name ? 'text-blue-500' : 'text-gray-400'
-                  }`}>
-                    <User className="h-5 w-5" />
-                  </div>
-                  <input
-                    type="text"
-                    name="name"
-                    id="name"
-                    required
-                    value={formData.name}
-                    onChange={handleChange}
-                    onFocus={() => handleFocus('name')}
-                    onBlur={() => handleBlur('name')}
-                    className={`w-full pl-10 pr-4 py-3 rounded-xl bg-gray-50/50 border-2 transition-all duration-200 placeholder-gray-400 ${
-                      validationErrors.name
-                        ? 'border-red-300 focus:border-red-500 focus:ring-red-500/20'
-                        : fieldFocus.name
-                        ? 'border-blue-500 focus:border-blue-500 focus:ring-blue-500/20'
-                        : 'border-gray-200 hover:border-gray-300 focus:border-blue-500 focus:ring-blue-500/20'
-                    } focus:ring-4 focus:outline-none`}
-                    placeholder="Enter your full name"
-                  />
-                  {validationErrors.name && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="absolute right-3 top-1/2 -translate-y-1/2"
-                    >
-                      <AlertCircle className="h-5 w-5 text-red-500" />
-                    </motion.div>
-                  )}
-                  {formData.name && !validationErrors.name && (
-                    <motion.div
-                      initial={{ opacity: 0, scale: 0 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      className="absolute right-3 top-1/2 -translate-y-1/2"
-                    >
-                      <CheckCircle className="h-5 w-5 text-green-500" />
-                    </motion.div>
-                  )}
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Name Field */}
+            <div>
+              <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
+                Full Name
+              </label>
+              <div className="relative">
+                <input
+                  type="text"
+                  name="name"
+                  id="name"
+                  required
+                  value={formData.name}
+                  onChange={handleChange}
+                  className={`w-full px-4 py-3 pl-10 rounded-lg bg-gray-50 border ${
+                    validationErrors.name ? 'border-red-300 focus:border-red-500' : 'border-gray-200 focus:border-blue-500'
+                  } focus:ring-2 focus:ring-blue-200 transition-all duration-200`}
+                  placeholder="Enter your full name"
+                />
+                <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
                 </div>
-                <AnimatePresence>
-                  {validationErrors.name && (
-                    <motion.p
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      className="mt-1 text-sm text-red-600"
-                    >
-                      {validationErrors.name}
-                    </motion.p>
-                  )}
-                </AnimatePresence>
-              </motion.div>
+                {validationErrors.name && (
+                  <p className="mt-1 text-sm text-red-600">
+                    {validationErrors.name}
+                  </p>
+                )}
+              </div>
+            </div>
 
-              {/* Email Field */}
-              <motion.div variants={inputVariants}>
-                <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-                  Email Address
-                </label>
-                <div className="relative group">
-                  <div className={`absolute left-3 top-1/2 -translate-y-1/2 transition-colors duration-200 ${
-                    fieldFocus.email ? 'text-blue-500' : 'text-gray-400'
-                  }`}>
-                    <Mail className="h-5 w-5" />
-                  </div>
-                  <input
-                    type="email"
-                    name="email"
-                    id="email"
-                    required
-                    value={formData.email}
-                    onChange={handleChange}
-                    onFocus={() => handleFocus('email')}
-                    onBlur={() => handleBlur('email')}
-                    className={`w-full pl-10 pr-4 py-3 rounded-xl bg-gray-50/50 border-2 transition-all duration-200 placeholder-gray-400 ${
-                      validationErrors.email
-                        ? 'border-red-300 focus:border-red-500 focus:ring-red-500/20'
-                        : fieldFocus.email
-                        ? 'border-blue-500 focus:border-blue-500 focus:ring-blue-500/20'
-                        : 'border-gray-200 hover:border-gray-300 focus:border-blue-500 focus:ring-blue-500/20'
-                    } focus:ring-4 focus:outline-none`}
-                    placeholder="name@company.com"
-                  />
-                  {validationErrors.email && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="absolute right-3 top-1/2 -translate-y-1/2"
-                    >
-                      <AlertCircle className="h-5 w-5 text-red-500" />
-                    </motion.div>
-                  )}
-                  {formData.email && !validationErrors.email && (
-                    <motion.div
-                      initial={{ opacity: 0, scale: 0 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      className="absolute right-3 top-1/2 -translate-y-1/2"
-                    >
-                      <CheckCircle className="h-5 w-5 text-green-500" />
-                    </motion.div>
-                  )}
+            {/* Email Field */}
+            <div>
+              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+                Email Address
+              </label>
+              <div className="relative">
+                <input
+                  type="email"
+                  name="email"
+                  id="email"
+                  required
+                  value={formData.email}
+                  onChange={handleChange}
+                  className={`w-full px-4 py-3 pl-10 rounded-lg bg-gray-50 border ${
+                    validationErrors.email ? 'border-red-300 focus:border-red-500' : 'border-gray-200 focus:border-blue-500'
+                  } focus:ring-2 focus:ring-blue-200 transition-all duration-200`}
+                  placeholder="name@company.com"
+                />
+                <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                    <polyline points="22,6 12,13 2,6"></polyline>
+                  </svg>
                 </div>
-                <AnimatePresence>
-                  {validationErrors.email && (
-                    <motion.p
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      className="mt-1 text-sm text-red-600"
-                    >
-                      {validationErrors.email}
-                    </motion.p>
-                  )}
-                </AnimatePresence>
-              </motion.div>
+                {validationErrors.email && (
+                  <p className="mt-1 text-sm text-red-600">
+                    {validationErrors.email}
+                  </p>
+                )}
+              </div>
+            </div>
 
-              {/* Password Field */}
-              <motion.div variants={inputVariants}>
-                <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
-                  Password
-                </label>
-                <div className="relative group">
-                  <div className={`absolute left-3 top-1/2 -translate-y-1/2 transition-colors duration-200 ${
-                    fieldFocus.password ? 'text-blue-500' : 'text-gray-400'
-                  }`}>
-                    <Key className="h-5 w-5" />
-                  </div>
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    name="password"
-                    id="password"
-                    required
-                    value={formData.password}
-                    onChange={handleChange}
-                    onFocus={() => handleFocus('password')}
-                    onBlur={() => handleBlur('password')}
-                    className={`w-full pl-10 pr-12 py-3 rounded-xl bg-gray-50/50 border-2 transition-all duration-200 placeholder-gray-400 ${
-                      validationErrors.password
-                        ? 'border-red-300 focus:border-red-500 focus:ring-red-500/20'
-                        : fieldFocus.password
-                        ? 'border-blue-500 focus:border-blue-500 focus:ring-blue-500/20'
-                        : 'border-gray-200 hover:border-gray-300 focus:border-blue-500 focus:ring-blue-500/20'
-                    } focus:ring-4 focus:outline-none`}
-                    placeholder="Create a strong password"
-                  />
-                  <motion.button
-                    whileHover={{ scale: 1.1 }}
-                    whileTap={{ scale: 0.9 }}
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors p-1 rounded-full hover:bg-gray-100"
-                  >
-                    {showPassword ? <FaEyeSlash size={18} /> : <FaEye size={18} />}
-                  </motion.button>
+            {/* Password Field */}
+            <div>
+              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  name="password"
+                  id="password"
+                  required
+                  value={formData.password}
+                  onChange={handleChange}
+                  className={`w-full px-4 py-3 pl-10 pr-10 rounded-lg bg-gray-50 border ${
+                    validationErrors.password ? 'border-red-300 focus:border-red-500' : 'border-gray-200 focus:border-blue-500'
+                  } focus:ring-2 focus:ring-blue-200 transition-all duration-200`}
+                  placeholder="Create a password"
+                />
+                <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                  </svg>
                 </div>
-                
-                {/* Password Strength Indicator */}
-                <AnimatePresence>
-                  {formData.password && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      exit={{ opacity: 0, height: 0 }}
-                      className="mt-2"
-                    >
-                      <div className="flex items-center space-x-2 mb-1">
-                        <span className="text-sm text-gray-600">Password strength:</span>
-                        <span className={`text-sm font-medium ${
-                          passwordStrength < 50 ? 'text-red-500' : 
-                          passwordStrength < 75 ? 'text-yellow-500' : 'text-green-500'
-                        }`}>
-                          {passwordStrength < 50 ? 'Weak' : 
-                           passwordStrength < 75 ? 'Medium' : 'Strong'}
-                        </span>
-                      </div>
-                      <div className="w-full bg-gray-200 rounded-full h-2">
-                        <motion.div
-                          initial={{ width: 0 }}
-                          animate={{ width: `${passwordStrength}%` }}
-                          transition={{ duration: 0.3 }}
-                          className={`h-2 rounded-full transition-colors duration-300 ${
-                            passwordStrength < 50 ? 'bg-red-500' : 
-                            passwordStrength < 75 ? 'bg-yellow-500' : 'bg-green-500'
-                          }`}
-                        />
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-
-                <AnimatePresence>
-                  {validationErrors.password && (
-                    <motion.p
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      className="mt-1 text-sm text-red-600"
-                    >
-                      {validationErrors.password}
-                    </motion.p>
-                  )}
-                </AnimatePresence>
-              </motion.div>
-
-              {/* Submit Button */}
-              <motion.div variants={inputVariants}>
-                <motion.button
-                  whileHover={{ scale: 1.02, y: -2 }}
-                  whileTap={{ scale: 0.98 }}
-                  type="submit"
-                  disabled={loading || Object.keys(validationErrors).some(key => validationErrors[key])}
-                  className={`w-full py-4 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center space-x-2 shadow-lg ${
-                    loading || Object.keys(validationErrors).some(key => validationErrors[key])
-                      ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                      : 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-blue-500/25 hover:shadow-blue-500/40'
-                  }`}
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors p-1 rounded-lg hover:bg-gray-100"
                 >
-                  {loading ? (
-                    <>
-                      <Loader className="w-5 h-5 animate-spin" />
-                      <span>Creating Account...</span>
-                    </>
-                  ) : (
-                    <>
-                      <UserPlus className="w-5 h-5" />
-                      <span>Create Account</span>
-                      <ArrowRight className="w-5 h-5" />
-                    </>
-                  )}
-                </motion.button>
-              </motion.div>
+                  {showPassword ? <FaEyeSlash size={18} /> : <FaEye size={18} />}
+                </button>
+              </div>
+              {validationErrors.password && (
+                <p className="mt-1 text-sm text-red-600">
+                  {validationErrors.password}
+                </p>
+              )}
+            </div>
 
-              {/* Features */}
-              <motion.div variants={inputVariants} className="grid grid-cols-3 gap-4 py-4">
-                <div className="text-center">
-                  <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-2">
-                    <Shield className="w-4 h-4 text-blue-600" />
-                  </div>
-                  <p className="text-xs text-gray-600">Secure</p>
-                </div>
-                <div className="text-center">
-                  <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-2">
-                    <CheckCircle className="w-4 h-4 text-green-600" />
-                  </div>
-                  <p className="text-xs text-gray-600">Verified</p>
-                </div>
-                <div className="text-center">
-                  <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-2">
-                    <Sparkles className="w-4 h-4 text-purple-600" />
-                  </div>
-                  <p className="text-xs text-gray-600">Premium</p>
-                </div>
-              </motion.div>
+            {/* Submit Button */}
+            <button
+              type="submit"
+              disabled={loading || Object.keys(validationErrors).some(key => validationErrors[key])}
+              className={`w-full py-3 rounded-lg font-medium transition-all duration-300 flex items-center justify-center gap-2 ${
+                loading || Object.keys(validationErrors).some(key => validationErrors[key])
+                  ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                  : 'bg-blue-600 hover:bg-blue-700 text-white'
+              }`}
+            >
+              {loading ? (
+                <>
+                  <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  <span>Creating Account...</span>
+                </>
+              ) : (
+                <>
+                  <span>Create Account</span>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M5 12h14"></path>
+                    <path d="M12 5l7 7-7 7"></path>
+                  </svg>
+                </>
+              )}
+            </button>
 
-              {/* Divider */}
-              <motion.div variants={inputVariants} className="relative my-6">
-                <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-gray-200"></div>
+            {/* Features */}
+            <div className="grid grid-cols-3 gap-4 py-4">
+              <div className="text-center">
+                <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-blue-600">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                  </svg>
                 </div>
-                <div className="relative flex justify-center text-sm">
-                  <span className="px-4 bg-white text-gray-500">Already have an account?</span>
+                <p className="text-xs text-gray-600">Secure</p>
+              </div>
+              <div className="text-center">
+                <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-green-600">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                  </svg>
                 </div>
-              </motion.div>
+                <p className="text-xs text-gray-600">Verified</p>
+              </div>
+              <div className="text-center">
+                <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-purple-600">
+                    <path d="M12 2v4"></path>
+                    <path d="m17.66 6.34-2.83 2.83"></path>
+                    <path d="M18 12h4"></path>
+                    <path d="m17.66 17.66-2.83-2.83"></path>
+                    <path d="M12 18v4"></path>
+                    <path d="m6.34 17.66 2.83-2.83"></path>
+                    <path d="M6 12H2"></path>
+                    <path d="m6.34 6.34 2.83 2.83"></path>
+                  </svg>
+                </div>
+                <p className="text-xs text-gray-600">Premium</p>
+              </div>
+            </div>
 
-              {/* Sign In Link */}
-              <motion.div variants={inputVariants}>
-                <Link
-                  to="/login"
-                  className="group w-full flex items-center justify-center px-4 py-3 border-2 border-gray-200 rounded-xl text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-all duration-200 font-medium"
-                >
-                  <span className="group-hover:mr-2 transition-all duration-200">Sign in to your account</span>
-                  <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-all duration-200 ml-1" />
-                </Link>
-              </motion.div>
-            </form>
-          </motion.div>
-        </motion.div>
+            {/* Divider */}
+            <div className="relative my-4">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-gray-200"></div>
+              </div>
+              <div className="relative flex justify-center text-sm">
+                <span className="px-3 bg-white text-gray-500">Already have an account?</span>
+              </div>
+            </div>
+
+            {/* Sign In Link */}
+            <Link
+              to="/login"
+              className="block w-full text-center px-4 py-3 border border-gray-200 rounded-lg text-gray-700 hover:bg-gray-50 transition-all duration-200 font-medium"
+            >
+              Sign in to your account
+            </Link>
+          </form>
+        </div>
       </div>
     </div>
   );

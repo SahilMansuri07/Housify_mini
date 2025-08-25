@@ -14,11 +14,30 @@ import {
 } from 'lucide-react';
 import PropTypes from 'prop-types';
 
+// 🔹 Format price into Cr / Lakh
+const formatPrice = (price) => {
+  const num = parseFloat(price);
+  if (isNaN(num)) return price; // if it's already a string like "Price on Request"
+  
+  if (num >= 10000000) {
+    return (num / 10000000).toFixed(2) + ' Cr';
+  } else if (num >= 100000) {
+    return (num / 100000).toFixed(2) + ' Lakh';
+  }
+  return num.toLocaleString('en-IN');
+};
+
 const PropertyCard = ({ property, viewType }) => {
   const isGrid = viewType === 'grid';
   const navigate = useNavigate();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [showControls, setShowControls] = useState(false);
+
+  // 🔹 Normalize images array
+  const imagesArray = property.images || property.image || [];
+  const safeImages = Array.isArray(imagesArray) ? imagesArray : [imagesArray];
+  const totalImages = safeImages.length;
+  const firstImage = safeImages[currentImageIndex] || "https://via.placeholder.com/400x300?text=No+Image";
 
   const handleNavigateToDetails = () => {
     navigate(`/properties/single/${property._id}`);
@@ -44,13 +63,13 @@ const PropertyCard = ({ property, viewType }) => {
 
   const handleImageNavigation = (e, direction) => {
     e.stopPropagation();
-    const imagesCount = property.image.length;
     if (direction === 'next') {
-      setCurrentImageIndex((prev) => (prev + 1) % imagesCount);
+      setCurrentImageIndex((prev) => (prev + 1) % totalImages);
     } else {
-      setCurrentImageIndex((prev) => (prev - 1 + imagesCount) % imagesCount);
+      setCurrentImageIndex((prev) => (prev - 1 + totalImages) % totalImages);
     }
   };
+  
 
   return (
     <motion.div
@@ -71,7 +90,7 @@ const PropertyCard = ({ property, viewType }) => {
         <AnimatePresence mode="wait">
           <motion.img
             key={currentImageIndex}
-            src={property.image[currentImageIndex]}
+            src={firstImage}
             alt={property.title}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -82,7 +101,7 @@ const PropertyCard = ({ property, viewType }) => {
         </AnimatePresence>
 
         {/* Image Navigation Controls */}
-        {showControls && property.image.length > 1 && (
+        {showControls && totalImages > 1 && (
           <div className="absolute inset-0 flex items-center justify-between px-2">
             <motion.button
               initial={{ opacity: 0 }}
@@ -106,9 +125,9 @@ const PropertyCard = ({ property, viewType }) => {
         )}
 
         {/* Image Indicators */}
-        {property.image.length > 1 && (
+        {totalImages > 1 && (
           <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1">
-            {property.image.map((_, index) => (
+            {safeImages.map((_, index) => (
               <div
                 key={index}
                 className={`w-1.5 h-1.5 rounded-full transition-all duration-300
@@ -174,13 +193,11 @@ const PropertyCard = ({ property, viewType }) => {
             <div className="flex-1">
               <p className="text-sm text-gray-500 mb-1">Price</p>
               <div className="flex items-center gap-1">
-                <IndianRupee className="w-5 h-5 text-blue-600" />
                 <span className="text-2xl font-bold text-blue-600">
-                  {Number(property.price).toLocaleString('en-IN')}
+                  {formatPrice(property.price)}
                 </span>
               </div>
             </div>
-            {/* Rest of your price-related content */}
           </div>
         </div>
 

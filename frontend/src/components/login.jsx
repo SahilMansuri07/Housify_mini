@@ -2,94 +2,8 @@ import { useState } from "react";
 import axios from "axios";
 import { Link, useNavigate } from "react-router-dom";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
-import { motion } from "framer-motion";
-import { 
-  Loader, 
-  Mail, 
-  Lock, 
-  Sparkles, 
-  Shield, 
-  ArrowRight, 
-  Home,
-  CheckCircle,
-  User,
-  Key
-} from "lucide-react";
-import { Backendurl } from "../App";
 import { toast } from "react-toastify";
 import { useAuth } from '../context/AuthContext';
-
-// Enhanced Animation Variants
-const containerVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: { 
-    opacity: 1, 
-    y: 0,
-    transition: {
-      duration: 0.6,
-      ease: "easeOut",
-      staggerChildren: 0.1,
-      delayChildren: 0.2
-    }
-  },
-  exit: { opacity: 0, y: -20 }
-};
-
-const cardVariants = {
-  hidden: { opacity: 0, scale: 0.95, y: 20 },
-  visible: { 
-    opacity: 1, 
-    scale: 1,
-    y: 0,
-    transition: {
-      type: "spring",
-      stiffness: 100,
-      damping: 20,
-      duration: 0.8
-    }
-  }
-};
-
-const inputVariants = {
-  hidden: { opacity: 0, x: -20 },
-  visible: { 
-    opacity: 1, 
-    x: 0,
-    transition: {
-      duration: 0.5,
-      ease: "easeOut"
-    }
-  }
-};
-
-const floatingAnimation = {
-  y: [-3, 3, -3],
-  transition: {
-    duration: 4,
-    repeat: Infinity,
-    ease: "easeInOut"
-  }
-};
-
-const sparkleAnimation = {
-  scale: [1, 1.2, 1],
-  rotate: [0, 180, 360],
-  transition: {
-    duration: 3,
-    repeat: Infinity,
-    ease: "easeInOut"
-  }
-};
-
-const pulseAnimation = {
-  scale: [1, 1.05, 1],
-  transition: { 
-    duration: 2,
-    repeat: Infinity,
-    ease: "easeInOut"
-  }
-};
-
 
 const Login = () => {
   const [formData, setFormData] = useState({
@@ -98,11 +12,8 @@ const Login = () => {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [emailFocused, setEmailFocused] = useState(false);
-  const [passwordFocused, setPasswordFocused] = useState(false);
   const navigate = useNavigate();
   const { login } = useAuth();
-
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -117,7 +28,7 @@ const Login = () => {
     setLoading(true);
     try {
       const response = await axios.post(
-        `${Backendurl}/api/users/login`,
+        `http://localhost:4000/api/users/login`,
         formData
       );
       if (response.data.success) {
@@ -136,232 +47,138 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen relative overflow-hidden">
-      {/* Enhanced Background with Multiple Gradients */}
-      <div className="absolute inset-0 bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
-        <div className="absolute inset-0 bg-gradient-to-tr from-blue-100/30 via-transparent to-purple-100/30"></div>
-        <div className="absolute inset-0 bg-gradient-to-bl from-transparent via-indigo-100/20 to-transparent"></div>
-      </div>
-
-      {/* Animated Background Elements */}
-      <motion.div 
-        className="absolute top-20 left-20 w-32 h-32 bg-gradient-to-br from-blue-400/20 to-indigo-500/20 rounded-full blur-xl"
-        animate={floatingAnimation}
-      />
-      <motion.div 
-        className="absolute bottom-32 right-32 w-40 h-40 bg-gradient-to-br from-purple-400/20 to-pink-500/20 rounded-full blur-xl"
-        animate={{
-          ...floatingAnimation,
-          transition: { ...floatingAnimation.transition, delay: 1 }
-        }}
-      />
-      <motion.div 
-        className="absolute top-1/2 left-10 w-24 h-24 bg-gradient-to-br from-green-400/20 to-blue-500/20 rounded-full blur-xl"
-        animate={{
-          ...floatingAnimation,
-          transition: { ...floatingAnimation.transition, delay: 2 }
-        }}
-      />
-
-      <div className="relative z-10 flex items-center justify-center min-h-screen px-4 py-20">
-        <motion.div
-          initial="hidden"
-          animate="visible"
-          exit="exit"
-          variants={containerVariants}
-          className="w-full max-w-md"
-        >
-          <motion.div
-            variants={cardVariants}
-            className="relative bg-white/70 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/20 overflow-hidden"
-          >
-            {/* Decorative Elements */}
-            <div className="absolute -top-4 -right-4 w-24 h-24 bg-gradient-to-br from-blue-500/20 to-indigo-600/20 rounded-full blur-xl"></div>
-            <div className="absolute -bottom-4 -left-4 w-32 h-32 bg-gradient-to-br from-purple-500/20 to-pink-600/20 rounded-full blur-xl"></div>
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+      <div className="w-full max-w-md bg-white rounded-xl shadow-md overflow-hidden">
+        <div className="p-8">
+          <div className="text-center mb-8">
+            <Link to="/" className="inline-block mb-6">
+              <div className="flex items-center justify-center gap-2">
+                <div className="p-2 bg-blue-600 rounded-lg text-white">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                  </svg>
+                </div>
+                <h1 className="text-2xl font-bold text-gray-800">BuildEstate</h1>
+              </div>
+            </Link>
             
-            <div className="relative p-8 pt-12">
-              {/* Logo & Title Section */}
-              <motion.div 
-                className="text-center mb-10"
-                variants={inputVariants}
-              >
-                <Link to="/" className="inline-block group">
-                  <motion.div 
-                    className="flex items-center justify-center gap-3 mb-6"
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                  >
-                    <motion.div 
-                      className="p-3 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-2xl shadow-lg"
-                      animate={pulseAnimation}
-                    >
-                      <Home className="w-6 h-6 text-white" />
-                    </motion.div>
-                    <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">
-                      BuildEstate
-                    </h1>
-                    <motion.div
-                      animate={sparkleAnimation}
-                      className="text-yellow-400"
-                    >
-                      <Sparkles className="w-5 h-5" />
-                    </motion.div>
-                  </motion.div>
-                </Link>
-                
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.3 }}
-                >
-                  <h2 className="text-2xl font-bold text-gray-800 mb-2">Welcome back!</h2>
-                  <p className="text-gray-600 flex items-center justify-center gap-2">
-                    <Shield className="w-4 h-4 text-blue-500" />
-                    Sign in to your secure account
-                  </p>
-                </motion.div>
-              </motion.div>
+            <h2 className="text-xl font-bold text-gray-800 mb-2">Welcome back!</h2>
+            <p className="text-gray-600">Sign in to your account</p>
+          </div>
 
-              {/* Enhanced Form */}
-              <motion.form 
-                onSubmit={handleSubmit} 
-                className="space-y-6"
-                variants={inputVariants}
-              >
-                {/* Email Field */}
-                <motion.div 
-                  className="space-y-2"
-                  variants={inputVariants}
-                >
-                  <label htmlFor="email" className="flex items-center gap-2 text-sm font-semibold text-gray-700">
-                    <Mail className="w-4 h-4 text-blue-500" />
-                    Email address
-                  </label>
-                  <div className="relative">
-                    <motion.input
-                      type="email"
-                      name="email"
-                      id="email"
-                      required
-                      value={formData.email}
-                      onChange={handleChange}
-                      onFocus={() => setEmailFocused(true)}
-                      onBlur={() => setEmailFocused(false)}
-                      className="w-full px-4 py-4 pl-12 rounded-xl bg-gray-50/80 backdrop-blur-sm border border-gray-200/50 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all duration-300 text-gray-800 placeholder-gray-400"
-                      placeholder="name@company.com"
-                      whileFocus={{ scale: 1.02 }}
-                    />
-                    <motion.div 
-                      className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
-                      animate={emailFocused ? { scale: 1.1, color: "#3B82F6" } : { scale: 1 }}
-                    >
-                      <User className="w-5 h-5" />
-                    </motion.div>
-                  </div>
-                </motion.div>
-
-                {/* Password Field */}
-                <motion.div 
-                  className="space-y-2"
-                  variants={inputVariants}
-                >
-                  <label htmlFor="password" className="flex items-center gap-2 text-sm font-semibold text-gray-700">
-                    <Lock className="w-4 h-4 text-blue-500" />
-                    Password
-                  </label>
-                  <div className="relative">
-                    <motion.input
-                      type={showPassword ? "text" : "password"}
-                      name="password"
-                      id="password"
-                      required
-                      value={formData.password}
-                      onChange={handleChange}
-                      onFocus={() => setPasswordFocused(true)}
-                      onBlur={() => setPasswordFocused(false)}
-                      className="w-full px-4 py-4 pl-12 pr-12 rounded-xl bg-gray-50/80 backdrop-blur-sm border border-gray-200/50 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all duration-300 text-gray-800 placeholder-gray-400"
-                      placeholder="••••••••"
-                      whileFocus={{ scale: 1.02 }}
-                    />
-                    <motion.div 
-                      className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
-                      animate={passwordFocused ? { scale: 1.1, color: "#3B82F6" } : { scale: 1 }}
-                    >
-                      <Key className="w-5 h-5" />
-                    </motion.div>
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors p-1 rounded-lg hover:bg-gray-100"
-                    >
-                      {showPassword ? <FaEyeSlash size={18} /> : <FaEye size={18} />}
-                    </button>
-                  </div>
-                </motion.div>
-
-                {/* Forgot Password Link */}
-                <div className="flex items-center justify-end">
-                  <Link 
-                    to="/forgot-password"
-                    className="text-sm text-blue-600 hover:text-blue-700 transition-colors font-medium hover:underline"
-                  >
-                    Forgot password?
-                  </Link>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <label htmlFor="email" className="block text-sm font-medium text-gray-700">
+                Email address
+              </label>
+              <div className="relative">
+                <input
+                  type="email"
+                  name="email"
+                  id="email"
+                  required
+                  value={formData.email}
+                  onChange={handleChange}
+                  className="w-full px-4 py-3 pl-10 rounded-lg bg-gray-50 border border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-200 text-gray-800 placeholder-gray-400"
+                  placeholder="name@company.com"
+                />
+                <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                    <polyline points="22,6 12,13 2,6"></polyline>
+                  </svg>
                 </div>
-
-                {/* Enhanced Submit Button */}
-                <motion.button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white py-4 rounded-xl hover:from-blue-700 hover:via-indigo-700 hover:to-purple-700 transition-all duration-300 flex items-center justify-center gap-3 font-semibold shadow-xl shadow-blue-500/25 relative overflow-hidden group"
-                  whileHover={{ scale: 1.02, y: -2 }}
-                  whileTap={{ scale: 0.98 }}
-                >
-                  <div className="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                  {loading ? (
-                    <>
-                      <Loader className="w-5 h-5 animate-spin" />
-                      <span>Signing in...</span>
-                    </>
-                  ) : (
-                    <>
-                      <CheckCircle className="w-5 h-5" />
-                      <span>Sign in</span>
-                      <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform duration-300" />
-                    </>
-                  )}
-                </motion.button>
-
-                {/* Enhanced Divider */}
-                <div className="relative my-8">
-                  <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-gradient-to-r from-transparent via-gray-300 to-transparent"></div>
-                  </div>
-                  <div className="relative flex justify-center text-sm">
-                    <span className="px-4 bg-white/80 text-gray-500 font-medium">
-                      Don&apos;t have an account?
-                    </span>
-                  </div>
-                </div>
-
-                {/* Enhanced Sign Up Link */}
-                <motion.div
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                >
-                  <Link
-                    to="/signup"
-                    className="w-full flex items-center justify-center gap-3 px-6 py-4 border border-gray-200 rounded-xl text-gray-700 hover:bg-gradient-to-r hover:from-gray-50 hover:to-blue-50 hover:border-blue-200 transition-all duration-300 font-medium group"
-                  >
-                    <User className="w-5 h-5 text-gray-500 group-hover:text-blue-600 transition-colors duration-300" />
-                    Create an account
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
-                  </Link>
-                </motion.div>
-              </motion.form>
+              </div>
             </div>
-          </motion.div>
-        </motion.div>
+
+            <div className="space-y-2">
+              <label htmlFor="password" className="block text-sm font-medium text-gray-700">
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  name="password"
+                  id="password"
+                  required
+                  value={formData.password}
+                  onChange={handleChange}
+                  className="w-full px-4 py-3 pl-10 pr-10 rounded-lg bg-gray-50 border border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-200 text-gray-800 placeholder-gray-400"
+                  placeholder="••••••••"
+                />
+                <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                  </svg>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors p-1 rounded-lg hover:bg-gray-100"
+                >
+                  {showPassword ? <FaEyeSlash size={18} /> : <FaEye size={18} />}
+                </button>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end">
+              <Link 
+                to="/forgot-password"
+                className="text-sm text-blue-600 hover:text-blue-700 transition-colors font-medium hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-all duration-300 flex items-center justify-center gap-2 font-semibold shadow-md"
+            >
+              {loading ? (
+                <>
+                  <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  <span>Signing in...</span>
+                </>
+              ) : (
+                <>
+                  <span>Sign in</span>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M5 12h14"></path>
+                    <path d="M12 5l7 7-7 7"></path>
+                  </svg>
+                </>
+              )}
+            </button>
+
+            <div className="relative my-6">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-gray-200"></div>
+              </div>
+              <div className="relative flex justify-center text-sm">
+                <span className="px-3 bg-white text-gray-500 font-medium">
+                  Don't have an account?
+                </span>
+              </div>
+            </div>
+
+            <Link
+              to="/signup"
+              className="w-full flex items-center justify-center gap-2 px-6 py-3 border border-gray-200 rounded-lg text-gray-700 hover:bg-gray-50 transition-all duration-300 font-medium"
+            >
+              Create an account
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 12h14"></path>
+                <path d="M12 5l7 7-7 7"></path>
+              </svg>
+            </Link>
+          </form>
+        </div>
       </div>
     </div>
   );

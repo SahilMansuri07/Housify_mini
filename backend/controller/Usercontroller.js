@@ -7,9 +7,6 @@ import dotenv from "dotenv";
 import validator from "validator";
 import crypto from "crypto";
 import userModel from "../models/Usermodel.js";
-import transporter from "../config/nodemailer.js";
-import { getWelcomeTemplate } from "../email.js";
-import { getPasswordResetTemplate } from "../email.js";
 
 const backendurl = process.env.BACKEND_URL;
 
@@ -53,14 +50,7 @@ const register = async (req, res) => {
     const token = createtoken(newUser._id);
 
     // send email
-    const mailOptions = {
-      from: process.env.EMAIL,
-      to: email,
-      subject: "Welcome to BuildEstate - Your Account Has Been Created",
-      html: getWelcomeTemplate(name)
-    };
-
-    await transporter.sendMail(mailOptions);
+   
 
     return res.json({ token, user: { name: newUser.name, email: newUser.email }, success: true });
   } catch (error) {
@@ -81,15 +71,6 @@ const forgotpassword = async (req, res) => {
     user.resetTokenExpire = Date.now() + 10 * 60 * 1000; // 1 hour
     await user.save();
     const resetUrl = `${process.env.WEBSITE_URL}/reset/${resetToken}`;
-    const mailOptions = {
-      from: process.env.EMAIL,
-      to: email,
-      subject: "Password Reset - BuildEstate Security",
-      html: getPasswordResetTemplate(resetUrl)
-    };
-
-    await transporter.sendMail(mailOptions);
-    return res.status(200).json({ message: "Email sent", success: true });
   } catch (error) {
     console.error(error);
     return res.status(500).json({ message: "Server error", success: false });

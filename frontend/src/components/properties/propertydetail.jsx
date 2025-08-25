@@ -37,6 +37,7 @@ const PropertyDetails = () => {
         setLoading(true);
         const response = await axios.get(`${Backendurl}/api/products/single/${id}`);
 
+        console.log("Property Details Response:", response.data);
         if (response.data.success) {
           const propertyData = response.data.property;
           setProperty({
@@ -63,6 +64,18 @@ const PropertyDetails = () => {
     window.scrollTo(0, 0);
     setActiveImage(0);
   }, [id]);
+
+  const formatPrice = (price) => {
+  const num = parseFloat(price);
+  if (isNaN(num)) return price; // if it's not a number, just return as-is
+
+  if (num >= 10000000) {
+    return (num / 10000000).toFixed(2) + " Cr";
+  } else if (num >= 100000) {
+    return (num / 100000).toFixed(2) + " Lakh";
+  }
+  return num.toLocaleString("en-IN");
+};
 
   const parseAmenities = (amenities) => {
     if (!amenities || !Array.isArray(amenities)) return [];
@@ -326,9 +339,9 @@ const PropertyDetails = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <div>
                 <div className="bg-blue-50 rounded-lg p-6 mb-6">
-                  <p className="text-3xl font-bold text-blue-600 mb-2">
-                    ₹{Number(property.price).toLocaleString('en-IN')}
-                  </p>
+               <p className="text-3xl font-bold text-blue-600 mb-2">
+   {formatPrice(property.price)}
+</p>
                   <p className="text-gray-600">
                     Available for {property.availability}
                   </p>

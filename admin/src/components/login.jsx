@@ -18,7 +18,7 @@ const Login = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    
+    console.log(backendUrl);
     try {
       // Change the endpoint to /api/users/admin for admin login
       const response = await axios.post(`${backendUrl}/api/users/admin`, {
